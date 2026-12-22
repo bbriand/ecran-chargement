@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Chargement</title>
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0b111b; color: #fff; font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif; }
+#halo { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: -webkit-radial-gradient(50% 40%, ellipse, #1d3350 0%, #0f1a2a 38%, #0b111b 68%); background: radial-gradient(ellipse at 50% 40%, #1d3350 0%, #0f1a2a 38%, #0b111b 68%); }
+#nom { position: absolute; left: 0; right: 0; top: 6%; text-align: center; font-size: 3.4vh; color: #fbf5da; }
+#lieu { font-size: 2.1vh; color: #b0b8a0; margin-top: 0.8vh; }
+#signe { position: absolute; left: 50%; top: 40%; width: 52vh; height: 42vh; margin-left: -26vh; margin-top: -21vh; -webkit-animation: respire 5s ease-in-out infinite; animation: respire 5s ease-in-out infinite; }
+@-webkit-keyframes respire { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+@keyframes respire { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+#conseil { position: absolute; left: 50%; bottom: 17%; width: 114vh; max-width: 92%; -webkit-transform: translateX(-50%); transform: translateX(-50%); text-align: center; background: rgba(19, 28, 40, 0.85); border: 2px solid rgba(251, 245, 218, 0.28); border-radius: 1.2vh; padding: 2.4vh 3vh 2.6vh; -webkit-box-sizing: border-box; box-sizing: border-box; min-height: 14vh; }
+#titre { color: #ddc846; font-size: 2.2vh; margin-bottom: 1.4vh; }
+#texte { font-size: 2.6vh; line-height: 1.4; -webkit-transition: opacity 0.35s; transition: opacity 0.35s; }
+#barre { position: absolute; left: 50%; bottom: 9%; width: 114vh; max-width: 92%; height: 0.9vh; -webkit-transform: translateX(-50%); transform: translateX(-50%); background: #0d141e; border-radius: 0.45vh; overflow: hidden; }
+#plein { height: 100%; width: 0; background: #e8a33c; border-radius: 0.45vh; -webkit-transition: width 0.3s; transition: width 0.3s; }
+#etat { position: absolute; left: 0; right: 0; bottom: 4.6%; text-align: center; font-size: 1.9vh; color: #b0b8a0; }
+</style>
+</head>
+<body>
+<div id="halo"></div>
+<div id="nom"><span id="serveur"></span><div id="lieu"></div></div>
+<svg id="signe" viewBox="0 0 520 420">
+  <g fill="none" stroke="#fbf5da" stroke-opacity="0.22">
+    <path d="M260 30 L490 210 L260 390 L30 210 Z" stroke-width="34"></path>
+    <path d="M260 92 L411 210 L260 328 L109 210 Z" stroke-width="5"></path>
+  </g>
+  <g>
+    <circle cx="260" cy="210" r="46" fill="#0f1a2a"></circle>
+    <path d="M218 210 A42 42 0 0 1 302 210 Z" fill="#ee6666"></path>
+    <path d="M218 210 A42 42 0 0 0 302 210 Z" fill="#fff"></path>
+    <rect x="218" y="205" width="84" height="10" fill="#0f1a2a"></rect>
+    <circle cx="260" cy="210" r="15" fill="#0f1a2a"></circle>
+    <circle cx="260" cy="210" r="9" fill="#fff"></circle>
+  </g>
+</svg>
+<div id="conseil"><div id="titre">Le savais-tu ?</div><div id="texte"></div></div>
+<div id="barre"><div id="plein"></div></div>
+<div id="etat">Connexion au serveur</div>
+<script>
+var CONSEILS = [
+  "Un Pokémon sauvage qui ne t'a pas vu se capture plus facilement, surtout de dos.",
+  "Courir s'entend de loin. Approche accroupi : tu ne fais aucun bruit.",
+  "Capturer un Pokémon donne des bonbons de sa lignée. Avec assez de bonbons, tu le débloques.",
+  "Un Pokémon monte de niveau avec les bonbons de sa propre lignée.",
+  "Les Barons ont les yeux rouges. Ils sont plus coriaces, mais donnent bien plus de bonbons.",
+  "Un Pokémon chromatique capturé donne trois fois plus de bonbons.",
+  "Capture plusieurs fois de suite la même espèce : tes chances de croiser un chromatique ou un Baron augmentent.",
+  "Lève ta garde juste avant le coup : la parade est parfaite et l'attaquant reste étourdi.",
+  "Pendant une esquive, rien ne te touche. Garde-la pour la plus grosse attaque.",
+  "Pour chaque capacité, une pastille t'indique si elle est efficace contre ta cible.",
+  "Un objet tenu peut changer un combat. Choisis-le dans ta Sacoche, puis « Faire tenir ».",
+  "Téracristallisation, Dynamax ou Méga-Évolution : un seul pouvoir à la fois. Choisis-le dans ta Sacoche.",
+  "Un raid Expert se joue jusqu'à huit dresseurs. Forme ton groupe dans le menu Défis.",
+  "Déconnecté en plein raid ou en plein duel ? Tu as deux minutes pour revenir et reprendre ta place.",
+  "À la fin d'un grand combat, le bilan montre les dégâts, les soins et les gains de chacun.",
+  "Un club a son objectif chaque semaine, sa discussion et ses récompenses. Rejoins-en un dans le menu Défis.",
+  "Les Bonbons Exp. se gagnent avec les quêtes du jour. Tu peux aussi les vendre ou les échanger.",
+  "Ton compagnon marche à tes côtés et rapporte des trouvailles.",
+  "Dans les menus, la molette et les chiffres du clavier changent d'onglet.",
+  "Maintiens Alt pour revoir l'heure, ton argent et tes quêtes.",
+  "Un échange peut contenir un Pokémon, de l'argent et jusqu'à quatre objets différents.",
+  "Cris, combats, menus : chaque volume se règle dans Paramètres, onglet Son.",
+  "Des couleurs trop proches ? Les couleurs pour daltoniens sont dans Paramètres, onglet Affichage."
+];
+function el(id) { return document.getElementById(id); }
+function ecrit(id, t) { var e = el(id); while (e.firstChild) { e.removeChild(e.firstChild); } e.appendChild(document.createTextNode(t)); }
+
+// conseils dans un ordre au hasard, un toutes les 8 secondes
+for (var i = CONSEILS.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = CONSEILS[i]; CONSEILS[i] = CONSEILS[j]; CONSEILS[j] = x; }
+var rang = 0;
+ecrit("texte", CONSEILS[0]);
+setInterval(function () {
+    el("texte").style.opacity = 0;
+    setTimeout(function () { rang = (rang + 1) % CONSEILS.length; ecrit("texte", CONSEILS[rang]); el("texte").style.opacity = 1; }, 380);
+}, 8000);
+
+// messages de Gmod, en français ; ce qui n'est pas connu s'affiche tel quel
+var ETATS = [
+    [/^mounting addons/i, "Installation du contenu"], [/^workshop complete/i, "Contenu du Workshop prêt"],
+    [/^(sending client info|client info sent)/i, "Le serveur prépare ton arrivée"], [/^(starting lua|downloading lua)/i, "Dernière étape"],
+    [/^retrieving server info/i, "Connexion au serveur"]
+];
+var total = 0, reste = 0;
+function avance() {
+    if (total > 0) {
+        el("plein").style.width = Math.max(2, Math.min(100, 100 * (total - reste) / total)) + "%";
+        if (reste > 0) { ecrit("etat", "Téléchargement : " + (total - reste) + " / " + total); }
+    }
+}
+function GameDetails(serveur, url, carte) {
+    ecrit("serveur", serveur || "");
+    ecrit("lieu", String(carte || "").replace(/^(gm|rp|sv)_/, "").replace(/_/g, " ").replace(/(^| )(.)/g, function (m, a, b) { return a + b.toUpperCase(); }));
+}
+function SetFilesTotal(n) { total = Number(n) || 0; reste = total; avance(); }
+function SetFilesNeeded(n) { reste = Number(n) || 0; if (reste > total) { total = reste; } avance(); }
+function DownloadingFile() { avance(); }
+function SetStatusChanged(s) {
+    s = String(s || "");
+    for (var i = 0; i < ETATS.length; i++) { if (ETATS[i][0].test(s)) { ecrit("etat", ETATS[i][1]); return; } }
+    ecrit("etat", s);
+}
+</script>
+</body>
+</html>
